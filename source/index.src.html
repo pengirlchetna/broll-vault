@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B-roll Vault</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="crayon.css">
+<style>
+:root{color-scheme:light;--accent:#1a56c4;--canvas:#fff;--surface:#fff;--text:#14161a;--text-2:#3b4049;--text-3:#5a626d;--line:#d6dae0;--line-soft:#e8ebef;--track:#e3e6eb;--good:#1b6e3c;--bad:#b3261e;--panel:#f6f5f1;--free-ink:#1b6e3c;--free-bg:#e3f1e8;--credit-ink:#6b4a00;--credit-bg:#faedc2;--check-ink:#a3361f;--check-bg:#f8e1db;--color-brand:var(--sea)}
+*{box-sizing:border-box}
+html{background:var(--canvas)}
+body{margin:0;background:var(--canvas);color:var(--text);font:400 17px/1.55 "General Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.pg-main{width:min(1080px,100% - 36px);margin:0 auto;padding:56px 0 96px}
+.pg-text{max-width:680px}
+.pg-head{position:relative;padding-right:96px}
+.pg-who{margin:0 0 14px;font-size:15px;font-weight:600;color:var(--accent)}
+h1.crayon-letter{display:block;margin:0;font-size:clamp(32px,5.4vw,46px);line-height:1.12;text-wrap:balance}
+.pg-dek{margin:18px 0 0;font-size:19px;line-height:1.5;color:var(--text-2)}
+.pg-dek b{color:var(--text)}
+h2.crayon-letter{display:block;margin:72px 0 12px;font-size:28px;line-height:1.2}
+.pg-steps{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pg-steps li{padding:16px 16px 14px;border-radius:12px;background:var(--panel);font-size:15px;line-height:1.45;color:var(--text-2)}
+.pg-steps b{display:block;margin-bottom:4px;font-size:16px;color:var(--text)}
+.pg-steps .pg-n{display:inline-grid;place-items:center;width:28px;height:28px;margin-bottom:8px;border-radius:50%;font-weight:600;color:var(--text)}
+.pg-bar{position:sticky;top:0;z-index:5;margin:40px 0 0;padding:14px 0 12px;background:var(--canvas);border-bottom:1px solid var(--line)}
+.pg-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pg-search{flex:1 1 260px;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}
+.pg-search:focus-within{border-color:var(--accent)}
+.pg-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--text)}
+.pg-seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.pg-seg button{min-height:43px;padding:0 13px;border:0;border-left:1.5px solid var(--line);background:var(--surface);font:inherit;font-size:15px;color:var(--text-2);cursor:pointer}
+.pg-seg button:first-child{border-left:0}
+.pg-seg button[aria-pressed="true"]{background:var(--tint-sea);color:var(--text);font-weight:600}
+.pg-chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.pg-chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:15px;color:var(--text-2);cursor:pointer;white-space:nowrap}
+.pg-chip .icon{width:17px;height:17px}
+.pg-chip span{color:var(--text-3)}
+.pg-chip[aria-pressed="true"]{border-color:var(--text);color:var(--text);font-weight:600;background:var(--panel)}
+.pg-saved-btn{display:inline-flex;align-items:center;gap:7px}
+.icon{width:18px;height:18px;flex:none;vertical-align:-3px}
+.pg-use{display:flex;gap:12px;align-items:flex-start;margin:22px 0 0;min-height:52px;font-size:16px;color:var(--text-2)}
+.pg-use .pg-dot{flex:none;width:14px;height:14px;margin-top:5px;border-radius:50%}
+.pg-use b{color:var(--text)}
+.pg-count{margin:6px 0 0;font-size:15px;color:var(--text-3)}
+.pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin:18px 0 0}
+.pg-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.pg-thumb{position:relative;aspect-ratio:16/10;background:var(--track);overflow:hidden}
+.pg-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pg-tag{position:absolute;left:8px;top:8px;padding:2px 9px;border-radius:6px;background:#ffffffeb;font-size:15px;font-weight:500;color:var(--text)}
+.pg-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:12px 14px 14px}
+.pg-title{margin:0;font-size:16px;font-weight:600;line-height:1.35;color:var(--text)}
+.pg-meta{margin:0;font-size:15px;color:var(--text-3)}
+.pg-desc{margin:0;font-size:15px;line-height:1.45;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pg-lic{align-self:flex-start;padding:2px 9px;border-radius:6px;font-size:15px;font-weight:500}
+.pg-lic.is-free{background:var(--free-bg);color:var(--free-ink)}
+.pg-lic.is-credit{background:var(--credit-bg);color:var(--credit-ink)}
+.pg-lic.is-check{background:var(--check-bg);color:var(--check-ink)}
+.pg-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.pg-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);font:inherit;font-size:15px;color:var(--text);text-decoration:none;cursor:pointer}
+.pg-btn:hover{border-color:var(--text-3)}
+.pg-btn.is-main{border-color:var(--accent);color:var(--accent);font-weight:600}
+.pg-btn[aria-pressed="true"]{background:var(--tint-sun);border-color:var(--sun);font-weight:600}
+.pg-more{display:flex;justify-content:center;margin:26px 0 0}
+.pg-empty{margin:30px 0;font-size:17px;color:var(--text-2)}
+.pg-list{margin:16px 0 0;padding:18px 20px;border-radius:12px;background:var(--panel)}
+.pg-list ol{margin:0 0 14px;padding-left:1.3em;font-size:16px}
+.pg-list li{margin:0 0 6px}
+.pg-list li span{color:var(--text-3)}
+.pg-note{font-size:15px;color:var(--text-3)}
+.pg-dig{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:18px 0 0}
+.pg-dig a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;color:var(--text);text-decoration:none}
+.pg-dig a:hover{border-color:var(--accent)}
+.pg-dig b{display:block;font-size:16px}
+.pg-dig span{font-size:15px;color:var(--text-3)}
+.pg-tbl{margin:18px 0 0;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;min-width:760px;border-collapse:collapse;font-size:15px}
+th,td{padding:11px 14px;text-align:left;vertical-align:top;border-top:1px solid var(--line-soft)}
+thead th{border-top:0;background:var(--panel);font-weight:600;color:var(--text-2)}
+td a{color:var(--accent);font-weight:600}
+td.pg-g{color:var(--text-3)}
+td.pg-warn{color:var(--check-ink);font-weight:600}
+.pg-rules{margin:16px 0 0;padding:0;list-style:none}
+.pg-rules li{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:16px;color:var(--text-2)}
+.pg-rules li:first-child{border-top:0}
+.pg-rules b{color:var(--text)}
+.pg-src{margin:48px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--text-3)}
+.pg-src a{color:var(--text-2)}
+.pg-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:var(--text);color:#fff;font-size:15px;opacity:0;pointer-events:none;transition:opacity .15s}
+.pg-toast.is-on{opacity:1}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:820px){.pg-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.pg-main{padding-top:36px}.pg-head{padding-right:70px}.pg-steps{grid-template-columns:1fr}.pg-bar{position:static}.pg-seg button{padding:0 10px}.pg-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.pg-toast{transition:none}}
+</style>
+</head>
+<body>
+<main class="pg-main">
+<header class="pg-head" data-buddy="peek">
+<p class="pg-who">For Chetna's daily edits · picked from the Internet Archive</p>
+<h1 class="crayon-letter" id="pg-h1">607 picked b-roll clips, sounds and images, and 390 of them need no credit at all</h1>
+<div class="pg-text">
+<p class="pg-dek">Old commercials, office chaos, launches, film burns, static, music and mission audio, sorted by the beat they fill in a reel. Every pick links to its page and a direct download, with its licence checked. <b>Green</b> means use it freely, <b>yellow</b> means paste the credit line, <b>red</b> means read the item page first.</p>
+</div>
+</header>
+
+<ol class="pg-steps" aria-label="How to use it each day">
+<li><span class="pg-n crayon-solid" style="--crayon-solid:var(--sun)">1</span><b>Name the beat</b>Hook, "old way", launch, punchline or transition.</li>
+<li><span class="pg-n crayon-solid" style="--crayon-solid:var(--mint)">2</span><b>Filter and preview</b>Pick its shelf, or search "typewriter", "rocket", "static".</li>
+<li><span class="pg-n crayon-solid" style="--crayon-solid:var(--tint-sea)">3</span><b>Save to your shot list</b>The star keeps it on this device for next time.</li>
+<li><span class="pg-n crayon-solid" style="--crayon-solid:var(--tint-plum)">4</span><b>Download and credit</b>Grab the file, copy all credit lines for the caption.</li>
+</ol>
+
+<section class="pg-bar" aria-label="Filters">
+<div class="pg-row">
+<label class="pg-search"><i data-lucide="search" class="icon"></i><span class="sr">Search the picks</span><input id="pg-q" type="search" placeholder="Search: typewriter, rocket, static, crowd…" autocomplete="off"></label>
+<div class="pg-seg" role="group" aria-label="Kind" id="pg-kind"><button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="video" aria-pressed="false">Video</button><button type="button" data-k="audio" aria-pressed="false">Audio</button><button type="button" data-k="image" aria-pressed="false">Images</button></div>
+<div class="pg-seg" role="group" aria-label="Licence" id="pg-lic"><button type="button" data-l="any" aria-pressed="true">Any licence</button><button type="button" data-l="free" aria-pressed="false">No credit</button></div>
+<div class="pg-seg"><button type="button" id="pg-onlysaved" class="pg-saved-btn" aria-pressed="false"><i data-lucide="star" class="icon"></i>Saved <span id="pg-nsaved">0</span></button></div>
+</div>
+<div class="pg-chips" id="pg-chips" role="group" aria-label="Shelf"></div>
+</section>
+
+<div class="pg-use" id="pg-use" aria-live="polite"></div>
+<p class="pg-count" id="pg-count"></p>
+<div class="pg-grid" id="pg-grid"></div>
+<p class="pg-empty" id="pg-empty" hidden>Nothing here with those filters. Try one word, or search the whole Archive below.</p>
+<div class="pg-more"><button type="button" class="pg-btn is-main" id="pg-more" hidden>Show more</button></div>
+
+<section class="pg-text" id="pg-shot">
+<h2 class="crayon-letter">Your shot list</h2>
+<p id="pg-shot-empty">Star a pick and it lands here, saved in this browser. Copy every credit line at once for the caption, or download the list as a spreadsheet.</p>
+<div class="pg-list" id="pg-shot-box" hidden>
+<ol id="pg-shot-ol"></ol>
+<div class="pg-row"><button type="button" class="pg-btn is-main" id="pg-copyall"><i data-lucide="copy" class="icon"></i>Copy credit lines</button><button type="button" class="pg-btn" id="pg-csv"><i data-lucide="download" class="icon"></i>Download as CSV</button><button type="button" class="pg-btn" id="pg-clear"><i data-lucide="trash-2" class="icon"></i>Clear</button></div>
+</div>
+</section>
+
+<section>
+<div class="pg-text">
+<h2 class="crayon-letter">Dig past these picks</h2>
+<p>The Archive holds millions more. Type a word and open it inside the collections that are free to reuse.</p>
+<label class="pg-search" style="max-width:560px"><i data-lucide="telescope" class="icon"></i><span class="sr">Word to search the Archive for</span><input id="pg-dq" type="search" value="typewriter" autocomplete="off"></label>
+</div>
+<div class="pg-dig" id="pg-dig"></div>
+</section>
+
+<section>
+<div class="pg-text">
+<h2 class="crayon-letter">Other free libraries worth a bookmark</h2>
+<p>For modern, clean footage the Archive does not have. Each licence was read on the site's own page this month.</p>
+</div>
+<div class="pg-tbl"><table><thead><tr><th>Library</th><th>Good for</th><th>Licence</th><th>Credit</th></tr></thead><tbody id="pg-src"></tbody></table></div>
+</section>
+
+<section class="pg-text">
+<h2 class="crayon-letter">Four rules before it goes in an ad</h2>
+<ul class="pg-rules">
+<li><span data-mark="check" data-size="22"></span><span><b>Public domain footage can be cut, coloured and sold.</b> No credit needed, though "Prelinger Archives" or "Courtesy NASA" is a kind touch.</span></li>
+<li><span data-mark="check" data-size="22"></span><span><b>CC BY needs its credit line</b> in the caption or description. The copy button writes it for you.</span></li>
+<li><span data-mark="cross" data-size="22"></span><span><b>No NASA logo, no famous face selling Runable.</b> Old footage is free, but implying a person or agency endorses a product is not.</span></li>
+<li><span data-mark="cross" data-size="22"></span><span><b>Cartoon characters can still be trademarks.</b> Fine for a joke in a post, keep them out of paid ads.</span></li>
+</ul>
+</section>
+
+<p class="pg-src pg-text">Picked from the Internet Archive's own catalogue, licence fields read from each item in Dec 2026. Items with no licence field are marked by their collection's rule (Prelinger, NASA, Musopen, Flickr Commons), so a quick look at the item page is still wise. War, weapons and tragedy footage was left out on purpose. Idea from <a href="https://x.com/kalashnikovapv/status/2127774972592755056">this post</a>.</p>
+</main>
+<div class="pg-toast" id="pg-toast" role="status"></div>
+
+<script type="application/json" id="figures">__FIGURES__</script>
+<script src="crayon.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+let F = { items: [], cats: [], src: [] };
+try { F = JSON.parse(($("figures") || {}).textContent || "{}"); } catch (e) {}
+const items = F.items || [], cats = F.cats || [], src = F.src || [];
+const catBy = Object.fromEntries(cats.map((c) => [c.id, c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const LIC = { free: "No credit needed", credit: "Credit line needed", check: "Check first" };
+const PAGE = 36;
+const S = { q: "", kind: "all", cat: "all", lic: "any", saved: false, shown: PAGE };
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem("brollvault.saved") || "[]"); } catch (e) {}
+const store = () => { try { localStorage.setItem("brollvault.saved", JSON.stringify(saved)); } catch (e) {} };
+const icons = () => { if (window.lucide) lucide.createIcons({ attrs: { class: "icon", "aria-hidden": "true" } }); };
+const toast = (t) => { const n = $("pg-toast"); if (!n) return; n.textContent = t; n.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove("is-on"), 1800); };
+const copy = async (t) => { try { await navigator.clipboard.writeText(t); toast("Copied"); } catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); try { document.execCommand("copy"); toast("Copied"); } catch (x) {} a.remove(); } };
+const url = (x) => "https://archive.org/details/" + encodeURIComponent(x.i);
+const dl = (x, f) => "https://archive.org/download/" + encodeURIComponent(x.i) + "/" + f.split("/").map(encodeURIComponent).join("/");
+const size = (mb) => mb >= 1000 ? (mb / 1000).toFixed(1) + " GB" : mb >= 1 ? Math.round(mb) + " MB" : "<1 MB";
+const credit = (x) => x.cr || (x.l === "free" ? "" : "");
+const kindOf = (x) => (catBy[x.c] || {}).g || "video";
+
+function match(x) {
+  if (S.saved && !saved.includes(x.i)) return false;
+  if (S.kind !== "all" && kindOf(x) !== S.kind) return false;
+  if (S.cat !== "all" && x.c !== S.cat) return false;
+  if (S.lic === "free" && x.l !== "free") return false;
+  if (S.q) {
+    const hay = (x.t + " " + x.d + " " + ((catBy[x.c] || {}).name || "")).toLowerCase();
+    return S.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+  }
+  return true;
+}
+
+function chips() {
+  const box = $("pg-chips"); if (!box) return;
+  const pool = items.filter((x) => (S.kind === "all" || kindOf(x) === S.kind));
+  const n = (id) => pool.filter((x) => x.c === id).length;
+  let h = `<button type="button" class="pg-chip" data-c="all" aria-pressed="${S.cat === "all"}">All shelves <span>${pool.length}</span></button>`;
+  for (const c of cats) { if (S.kind !== "all" && c.g !== S.kind) continue; h += `<button type="button" class="pg-chip" data-c="${c.id}" aria-pressed="${S.cat === c.id}"><i data-lucide="${c.icon}" class="icon" style="color:var(--${c.col})"></i>${esc(c.name.split(":")[0])} <span>${n(c.id)}</span></button>`; }
+  box.innerHTML = h;
+}
+
+function card(x) {
+  const c = catBy[x.c] || { name: x.c };
+  const isSaved = saved.includes(x.i);
+  const meta = [x.y, x.r && /\d/.test(x.r) ? x.r : "", x.mb ? size(x.mb) : ""].filter(Boolean).join(" · ");
+  const isCol = x.mt === "collection";
+  let acts = `<a class="pg-btn is-main" href="${url(x)}" target="_blank" rel="noopener"><i data-lucide="${isCol ? "folder-open" : "play"}" class="icon"></i>${isCol ? "Open collection" : "Preview"}</a>`;
+  if (x.f && !isCol) acts += `<a class="pg-btn" href="${dl(x, x.f)}" target="_blank" rel="noopener" aria-label="Download ${esc(x.t)}, ${size(x.mb)}"><i data-lucide="download" class="icon"></i>${size(x.mb)}</a>`;
+  if (x.lt && x.lmb && x.lmb < x.mb * 0.7) acts += `<a class="pg-btn" href="${dl(x, x.lt)}" target="_blank" rel="noopener" aria-label="Download a lighter MP4, ${size(x.lmb)}">Light ${size(x.lmb)}</a>`;
+  acts += `<button type="button" class="pg-btn" data-save="${esc(x.i)}" aria-pressed="${isSaved}" aria-label="Save ${esc(x.t)} to shot list"><i data-lucide="star" class="icon"></i>${isSaved ? "Saved" : "Save"}</button>`;
+  if (x.cr) acts += `<button type="button" class="pg-btn" data-credit="${esc(x.i)}"><i data-lucide="copy" class="icon"></i>Credit</button>`;
+  return `<article class="pg-card"><div class="pg-thumb"><img src="${x.th}" alt="" loading="lazy" decoding="async"><span class="pg-tag">${esc(c.name.split(":")[0])}</span></div><div class="pg-body"><h3 class="pg-title">${esc(x.t)}</h3>${meta ? `<p class="pg-meta">${esc(meta)}</p>` : ""}<span class="pg-lic is-${x.l}" title="${esc(x.b)}">${LIC[x.l]} · ${esc(x.b)}</span>${x.d ? `<p class="pg-desc">${esc(x.d)}</p>` : ""}<div class="pg-acts">${acts}</div></div></article>`;
+}
+
+function render() {
+  const list = items.filter(match);
+  const grid = $("pg-grid"); if (!grid) return;
+  grid.innerHTML = list.slice(0, S.shown).map(card).join("");
+  const more = $("pg-more"); if (more) { more.hidden = list.length <= S.shown; more.textContent = `Show ${Math.min(PAGE, list.length - S.shown)} more`; }
+  const empty = $("pg-empty"); if (empty) empty.hidden = list.length > 0;
+  const cnt = $("pg-count"); if (cnt) { const free = list.filter((x) => x.l === "free").length; cnt.textContent = `${list.length} picks · ${free} need no credit`; }
+  const use = $("pg-use");
+  if (use) {
+    const c = catBy[S.cat];
+    use.innerHTML = c ? `<span class="pg-dot crayon-solid" style="--crayon-solid:var(--${c.col})"></span><span><b>${esc(c.name)}.</b> ${esc(c.use)}</span>` : `<span class="pg-dot crayon-solid" style="--crayon-solid:var(--sea)"></span><span><b>Every shelf.</b> Pick a shelf above to see what beat it fills, or just search.</span>`;
+  }
+  icons(); hash();
+}
+
+function shot() {
+  const n = $("pg-nsaved"); if (n) n.textContent = saved.length;
+  const box = $("pg-shot-box"), empty = $("pg-shot-empty"), ol = $("pg-shot-ol");
+  if (!box || !ol) return;
+  const list = saved.map((id) => items.find((x) => x.i === id)).filter(Boolean);
+  box.hidden = !list.length; if (empty) empty.hidden = !!list.length;
+  ol.innerHTML = list.map((x) => `<li><a href="${url(x)}" target="_blank" rel="noopener">${esc(x.t)}</a> <span>· ${LIC[x.l]}</span></li>`).join("");
+}
+
+function hash() {
+  const p = new URLSearchParams();
+  if (S.q) p.set("q", S.q); if (S.kind !== "all") p.set("kind", S.kind); if (S.cat !== "all") p.set("shelf", S.cat); if (S.lic !== "any") p.set("lic", S.lic);
+  const h = p.toString(); try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) {}
+}
+function fromHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  S.q = p.get("q") || ""; S.kind = p.get("kind") || "all"; S.cat = catBy[p.get("shelf")] ? p.get("shelf") : "all"; S.lic = p.get("lic") === "free" ? "free" : "any";
+  const q = $("pg-q"); if (q) q.value = S.q;
+  document.querySelectorAll("#pg-kind button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === S.kind));
+  document.querySelectorAll("#pg-lic button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === S.lic));
+}
+
+const reset = () => { S.shown = PAGE; render(); };
+const qi = $("pg-q"); let qt;
+if (qi) qi.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { S.q = qi.value.trim(); reset(); }, 160); });
+const kind = $("pg-kind");
+if (kind) kind.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.kind = b.dataset.k; if (S.cat !== "all" && (catBy[S.cat] || {}).g !== S.kind && S.kind !== "all") S.cat = "all"; kind.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); chips(); reset(); });
+const lic = $("pg-lic");
+if (lic) lic.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.lic = b.dataset.l; lic.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); reset(); });
+const sv = $("pg-onlysaved");
+if (sv) sv.addEventListener("click", () => { S.saved = !S.saved; sv.setAttribute("aria-pressed", S.saved); reset(); });
+const ch = $("pg-chips");
+if (ch) ch.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.cat = b.dataset.c; ch.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); reset(); });
+const more = $("pg-more");
+if (more) more.addEventListener("click", () => { S.shown += PAGE; render(); });
+const grid = $("pg-grid");
+if (grid) grid.addEventListener("click", (e) => {
+  const s = e.target.closest("[data-save]"), c = e.target.closest("[data-credit]");
+  if (s) { const id = s.dataset.save; saved = saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id]; store(); const on = saved.includes(id); s.setAttribute("aria-pressed", on); s.lastChild.textContent = on ? "Saved" : "Save"; shot(); toast(on ? "Added to your shot list" : "Removed"); }
+  if (c) { const x = items.find((i) => i.i === c.dataset.credit); if (x) copy(x.cr); }
+});
+const ca = $("pg-copyall");
+if (ca) ca.addEventListener("click", () => {
+  const list = saved.map((id) => items.find((x) => x.i === id)).filter(Boolean);
+  const lines = [...new Set(list.filter((x) => x.cr).map((x) => x.cr))];
+  const pd = list.filter((x) => x.l === "free").length;
+  copy((lines.length ? "Credits:\n" + lines.join("\n") : "No credit lines needed.") + (pd ? `\nArchival footage via the Internet Archive.` : ""));
+});
+const csv = $("pg-csv");
+if (csv) csv.addEventListener("click", () => {
+  const list = saved.map((id) => items.find((x) => x.i === id)).filter(Boolean);
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["Title", "Shelf", "Year", "Licence", "Credit line", "Page", "Download"]].concat(list.map((x) => [x.t, (catBy[x.c] || {}).name, x.y, x.b, x.cr, url(x), x.f ? dl(x, x.f) : ""]));
+  const blob = new Blob([rows.map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "shot-list.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+const cl = $("pg-clear");
+if (cl) cl.addEventListener("click", () => { saved = []; store(); shot(); render(); });
+
+const DIG = [["prelinger", "Prelinger Archives", "Ads, industrial and educational films"], ["stock_footage", "Stock Footage", "Short single shots, many HD"], ["universal_newsreels", "Universal Newsreels", "1929 to 1967 news stories"], ["nasa", "NASA", "Launches, Earth, missions"], ["prelingerhomemovies", "Prelinger home movies", "Everyday life on 8mm and 16mm"], ["musopen", "Musopen", "Public domain classical recordings"], ["flickrcommons", "Flickr Commons", "Archive photographs"], ["silent_films", "Silent films", "Early cinema, gags and chases"]];
+const dq = $("pg-dq"), dig = $("pg-dig");
+const drawDig = () => { if (!dig) return; const w = encodeURIComponent((dq && dq.value.trim()) || ""); dig.innerHTML = DIG.map(([id, n, d]) => `<a href="https://archive.org/details/${id}${w ? "?query=" + w : ""}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>${esc(d)}</span></a>`).join(""); };
+if (dq) dq.addEventListener("input", drawDig);
+drawDig();
+
+const tb = $("pg-src");
+if (tb) { let g = ""; tb.innerHTML = src.map((s) => { const row = `<tr><td><a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a><br><span class="pg-note">${esc(s.g)}</span></td><td>${esc(s.what)}</td><td class="${/personal|only/i.test(s.lic) ? "pg-warn" : ""}"><a href="${s.licurl}" target="_blank" rel="noopener" style="font-weight:400;color:inherit">${esc(s.lic)}</a></td><td class="pg-g">${esc(s.credit)}</td></tr>`; return row; }).join(""); }
+
+addEventListener("hashchange", () => { fromHash(); chips(); render(); });
+fromHash(); chips(); shot(); render();
+}
+</script>
+</body>
+</html>
